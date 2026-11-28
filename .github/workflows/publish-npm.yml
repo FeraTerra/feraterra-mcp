@@ -26,8 +26,10 @@ jobs:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Install pinned npm@11.2.0 for OIDC Trusted Publishing
-        run: npm install -g npm@11.2.0
+      - name: Install npm@latest (>=11.5.1) for OIDC Trusted Publishing
+        run: |
+          npm install -g npm@latest
+          npm --version
 
       - name: Verify package.json version matches release git tag
         env:
@@ -58,9 +60,24 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::feraterra-mcp is not yet initialized on registry.npmjs.org (HTTP ${STATUS}). Bootstrap the package and bind Trusted Publisher (FeraTerra/feraterra-mcp, publish-npm.yml) on npmjs.com, then trigger workflow_dispatch or publish the next release."
+            echo "::notice::feraterra-mcp is not yet initialized on registry.npmjs.org (HTTP ${STATUS})."
           fi
 
-      - name: Publish to npm with provenance
+      - name: Publish feraterra-mcp and @feraterra/mcp via OIDC with provenance
         if: steps.npm_check.outputs.ready == 'true'
-        run: npm publish --access public --provenance
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          BASE_VER="$(node -p "JSON.parse(require('node:fs').readFileSync('./package.json', 'utf8')).version")"
+          VER_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://registry.npmjs.org/feraterra-mcp/${BASE_VER}")
+          EXTRA_TAG_ARGS=""
+          PUB_VER="${BASE_VER}"
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${VER_STATUS}" = "200" ]; then
+            PUB_VER="${BASE_VER}-oidc.${RUN_NUM}"
+            EXTRA_TAG_ARGS="--tag oidc-verify"
+          fi
+          node -e 'const fs=require("node:fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.version=process.argv[1]; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' "${PUB_VER}"
+          npm publish --access public --provenance --loglevel verbose ${EXTRA_TAG_ARGS}
+          node -e 'const fs=require("node:fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.name="@feraterra/mcp"; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");'
+          npm publish --access public --provenance --loglevel verbose ${EXTRA_TAG_ARGS}

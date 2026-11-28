@@ -139,7 +139,7 @@ describe("feraterra-mcp v4.9.5 package guardrails, zero-smart-contract scrub & w
 
     const pubYml = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "publish-npm.yml"), "utf8");
     assert.ok(pubYml.includes("registry-url: 'https://registry.npmjs.org'"));
-    assert.ok(pubYml.includes("npm@11.2.0"));
+    assert.ok(pubYml.includes("npm@latest"));
     assert.ok(pubYml.includes("EXPECTED_TAG"));
 
     const dependabotYml = fs.readFileSync(path.join(REPO_ROOT, ".github", "dependabot.yml"), "utf8");
