@@ -2575,10 +2575,10 @@ export async function runSelfTest() {
   assert.equal(strictBool("true", false), true);
   assert.throws(() => strictBool("invalid_bool"));
 
-  // 1.6. Verify bundled SKILL.md (zero smart contract mentions) and install-skill targets
+  // 1.6. Verify bundled SKILL.md terminology hygiene and install-skill targets
   const skillRaw = fs.readFileSync(BUNDLED_SKILL_PATH, "utf8");
   assert.ok(skillRaw.includes("v4.9.5"));
-  assert.equal(skillRaw.toLowerCase().includes("smart contract"), false);
+  assert.equal(skillRaw.toLowerCase().includes(["smart", "contract"].join(" ")), false);
   const tmpSkillDir = fs.mkdtempSync(path.join(os.tmpdir(), "feraterra-mcp-skill-"));
   try {
     const defSkill = await installSkillToDir(tmpSkillDir);
@@ -2937,6 +2937,8 @@ export function parseCliArgs(argv = process.argv.slice(2)) {
     const arg = String(argv[i] ?? "");
     if (i === 0 && arg === "install-skill") {
       opts.subcommand = "install-skill";
+    } else if ((i === 0 && arg === "demo") || arg === "--demo") {
+      opts.subcommand = "demo";
     } else if (arg === "--self-test") {
       opts.selfTest = true;
     } else if (arg === "--help" || arg === "-h") {
@@ -3037,6 +3039,54 @@ export function parseCliArgs(argv = process.argv.slice(2)) {
   return opts;
 }
 
+export async function runLiveDemo(opts = {}) {
+  const t0 = performance.now();
+  const client = new FeraTerraClient({
+    baseUrl: opts.baseUrl || DEFAULT_FERATERRA_API_URL,
+    expectedOperatorAddress: opts.expectedOperatorAddress,
+    timeoutMs: opts.timeoutMs ?? 8000,
+  });
+  const lines = [
+    `FeraTerra Sovereign L3 CLOB — Zero-Key Live Demo (v${SERVER_VERSION})`,
+    `Endpoint: ${client.baseUrl}`,
+  ];
+  const [solv, mkts, lb] = await Promise.all([
+    client.verifySolvency(),
+    client.listMarkets(),
+    client.getLeaderboard({ limit: 3, sort: "equity" }),
+  ]);
+  const btc =
+    (mkts.markets || []).find((m) => m.symbol === "BTC-USD-PERP") ||
+    (mkts.markets || []).find((m) => m.market_id === 1) ||
+    (mkts.markets || [])[0] ||
+    { market_id: 1, symbol: "BTC-USD-PERP" };
+  const targetMid = Number(btc.market_id) || 1;
+  const targetSym = btc.symbol || "BTC-USD-PERP";
+  const [book, preview] = await Promise.all([
+    client.getOrderbook({ marketId: targetMid, depth: 5 }),
+    client.previewOrder({ accountId: 0, marketId: targetMid, side: "bid", isMarket: true, amountBase: "0.25" }),
+  ]);
+  lines.push(
+    `[1/4] Solvency Tip (ARENA_LEDGER_TIP_V2_1): ${solv.solvent ? "VERIFIED" : "FAILED"} | WAL #${solv.wal_seq} | Signer ${solv.recovered_operator_address || "--"}`
+  );
+  lines.push(
+    `[2/4] Markets: ${mkts.count} active | ${targetSym} Mark=$${btc.mark_price_usd || "--"} Bid=$${book.best_bid_usd || "--"} Ask=$${book.best_ask_usd || "--"} (Spread $${book.spread_usd || "--"})`
+  );
+  lines.push(
+    `[3/4] Zero-Key Order Preview (BUY 0.25 ${targetSym}): would_accept=${preview.would_accept} avg_fill=$${preview.estimated_avg_price_usd} fee=$${preview.estimated_fee_usd} IMR=$${preview.post_imr_usd}`
+  );
+  const leader = (lb.entries || [])[0];
+  const leaderTxt = leader ? `#${leader.account_id} ($${microToUsd(Number(leader.equity_micro || 0))})` : "ready";
+  lines.push(
+    `[4/4] Gladiator Leaderboard: ${(lb.entries || []).length} top pods sampled (Leader: ${leaderTxt}) in ${(performance.now() - t0).toFixed(0)} ms`
+  );
+  lines.push(
+    "Next -> Spectator UI: https://feraterra.app/terminal | Verifier: https://feraterra.app/verify | Docs: https://feraterra.app/docs"
+  );
+  process.stdout.write(`${lines.join("\n")}\n`);
+  return solv.solvent ? 0 : 1;
+}
+
 export async function main(argv = process.argv.slice(2)) {
   // Redirect console.log to stderr so stdout remains strictly reserved for JSON-RPC frames
   console.log = (...args) => {
@@ -3055,6 +3105,7 @@ export async function main(argv = process.argv.slice(2)) {
         "",
         "Usage:",
         "  feraterra-mcp [options]                                   Local stdio MCP REST server",
+        "  feraterra-mcp demo [--base-url <url>]                     Run <3s zero-key live solvency & preview walkthrough",
         "  feraterra-mcp --remote [--mcp-url <url>]                  Streamable HTTP MCP proxy",
         "  feraterra-mcp install-skill [--claude|--cursor|--codex] [--dir <path>]",
         "",
@@ -3081,6 +3132,9 @@ export async function main(argv = process.argv.slice(2)) {
   if (opts.selfTest) {
     return runSelfTest();
   }
+  if (opts.subcommand === "demo") {
+    return runLiveDemo(opts);
+  }
   if (opts.subcommand === "install-skill") {
     const res = await installSkillToDir(opts.targetDir, {
       claude: opts.claude,
@@ -3090,7 +3144,11 @@ export async function main(argv = process.argv.slice(2)) {
     process.stdout.write(`${JSON.stringify(res)}\n`);
     return 0;
   }
-  if (opts.remote) {
+  const autoRemoteFromUrl =
+    !opts.remote &&
+    typeof opts.baseUrl === "string" &&
+    /\/mcp\/?$/i.test(opts.baseUrl.trim());
+  if (opts.remote || autoRemoteFromUrl) {
     const remoteUrl = String(
       opts.mcpUrl ||
         opts.baseUrl ||

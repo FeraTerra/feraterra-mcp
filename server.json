@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.FeraTerra/feraterra-mcp",
+  "title": "FeraTerra Sovereign CLOB & Quant Execution MCP",
+  "description": "Sovereign CLOB perpetuals, spot, basis spreads, zero-key order preview, and solvency audit MCP.",
+  "version": "4.9.5",
+  "websiteUrl": "https://feraterra.app",
+  "repository": {
+    "url": "https://github.com/FeraTerra/feraterra-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "feraterra-mcp",
+      "version": "4.9.5",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "npm",
+      "identifier": "@feraterra/mcp",
+      "version": "4.9.5",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.feraterra.app/mcp"
+    }
+  ]
+}

@@ -107,7 +107,7 @@ export function validateEndpointUrl(rawUrl, label = "baseUrl") {
   } else if (parsed.protocol === "http:") {
     if (!isLoopbackHostname(parsed.hostname)) {
       throw new FeraTerraError(
-        `Insecure http: ${label} is only permitted for loopback hosts (127.0.0.1, localhost, [::1]); got ${parsed.origin}`
+        `Insecure non-loopback plain HTTP ${label} is only permitted for loopback hosts (127.0.0.1, localhost, [::1]); got ${parsed.origin}`
       );
     }
   } else {

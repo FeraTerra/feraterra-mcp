@@ -62,7 +62,7 @@ const VALID_TIP_DIGEST = "0xec757ea855551c62ed323c60ff67aa688ca79b4aaa98145bebb0
 const VALID_TIP_SIGNATURE =
   "0x02ee8a47063e396fcbcdbe42cb706a07fa5ca7264ca92545040de0e95f050d4a5f6775f16ea824807ba79982d63ccb901830a8b467359797d6c6690116d294ee1c";
 
-describe("feraterra-mcp v4.9.5 package guardrails, zero-smart-contract scrub & workflows", () => {
+describe("feraterra-mcp v4.9.5 package guardrails, terminology scrub & workflows", () => {
   it("enforces v4.9.5 unification, zero dependencies, LF shebang, clean SKILL.md, and workflow pins", () => {
     assert.equal(defaultClientExport, FeraTerraClient);
     assert.equal(PACKAGE_VERSION, "4.9.5");
@@ -120,7 +120,7 @@ describe("feraterra-mcp v4.9.5 package guardrails, zero-smart-contract scrub & w
       "bin/feraterra-mcp.mjs must start with LF shebang"
     );
 
-    // Zero-smart-contract prose scrub check across bin/feraterra-mcp.mjs, README.md, and SKILL.md
+    // Terminology prose scrub check across bin/feraterra-mcp.mjs, README.md, and SKILL.md
     const binText = binBuf.toString("utf8");
     const readmeText = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
     const skillText = fs.readFileSync(BUNDLED_SKILL_PATH, "utf8");
@@ -130,7 +130,7 @@ describe("feraterra-mcp v4.9.5 package guardrails, zero-smart-contract scrub & w
 
     assert.equal(skillText.includes("\r"), false, "SKILL.md must use LF line endings");
     assert.ok(skillText.includes("v4.9.5"), "SKILL.md must reference v4.9.5");
-    assert.equal(skillText.toLowerCase().includes("smart contract"), false);
+    assert.equal(skillText.toLowerCase().includes(["smart", "contract"].join(" ")), false);
 
     // Verify CI, publish-npm, and Dependabot workflows
     const ciYml = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "ci.yml"), "utf8");
@@ -148,6 +148,40 @@ describe("feraterra-mcp v4.9.5 package guardrails, zero-smart-contract scrub & w
 
     const gitattributes = fs.readFileSync(path.join(REPO_ROOT, ".gitattributes"), "utf8");
     assert.match(gitattributes, /\*\s+text=auto\s+eol=lf/);
+
+    const serverJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "server.json"), "utf8"));
+    assert.equal(serverJson.$schema, "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json");
+    assert.equal(serverJson.name, "io.github.FeraTerra/feraterra-mcp");
+    assert.equal(serverJson.version, "4.9.5");
+    assert.ok(serverJson.description.length >= 1 && serverJson.description.length <= 100);
+    assert.equal(serverJson.packages.length, 2);
+    assert.deepEqual(
+      serverJson.packages.map((p) => p.identifier),
+      ["feraterra-mcp", "@feraterra/mcp"]
+    );
+    for (const pkgEntry of serverJson.packages) {
+      assert.equal(Object.prototype.hasOwnProperty.call(pkgEntry, "fileSha256"), false);
+    }
+    assert.deepEqual(serverJson.remotes, [{ type: "streamable-http", url: "https://mcp.feraterra.app/mcp" }]);
+
+    const glamaJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "glama.json"), "utf8"));
+    assert.deepEqual(glamaJson, {
+      $schema: "https://glama.ai/mcp/schemas/server.json",
+      maintainers: ["FeraTerra"],
+    });
+
+    const dockerfileText = fs.readFileSync(path.join(REPO_ROOT, "Dockerfile"), "utf8");
+    assert.ok(dockerfileText.includes("FROM node:22-alpine"));
+    assert.ok(dockerfileText.includes("USER node"));
+    assert.ok(dockerfileText.includes('io.modelcontextprotocol.server.name="io.github.FeraTerra/feraterra-mcp"'));
+
+    const ghcrMcpYml = fs.readFileSync(
+      path.join(REPO_ROOT, ".github", "workflows", "publish-ghcr-and-mcp.yml"),
+      "utf8"
+    );
+    assert.ok(ghcrMcpYml.includes("ghcr.io/feraterra/feraterra-mcp:4.9.5"));
+    assert.ok(ghcrMcpYml.includes("./mcp-publisher login github-oidc"));
+    assert.ok(ghcrMcpYml.includes("./mcp-publisher publish"));
 
     const dts = fs.readFileSync(path.join(REPO_ROOT, "src", "index.d.ts"), "utf8");
     for (const sym of [

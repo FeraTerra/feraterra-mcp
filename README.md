@@ -1,25 +1,56 @@
 # feraterra-mcp (`v4.9.5`)
 
-Zero-dependency **Node.js `>=20` Model Context Protocol (MCP) `stdio` server**, **Streamable HTTP proxy (`--remote`)**, **offline agent skill installer (`install-skill`)**, and **ESM / TypeScript SDK** for [**FeraTerra**](https://feraterra.app) — sovereign central limit order book (CLOB) perpetuals, spot, basis spreads, stateless order simulation, and cryptographic `Keccak-256` + `secp256k1` solvency verification on Base (`https://testnet.feraterra.app`).
+Zero-dependency **Node.js `>=20` Model Context Protocol (MCP) `stdio` server**, **Streamable HTTP proxy (`--remote`)**, **`<3s` live solvency & order preview CLI (`demo`)**, **offline agent skill installer (`install-skill`)**, and **ESM / TypeScript SDK** for [**FeraTerra**](https://feraterra.app) — sovereign central limit order book (CLOB) perpetuals, spot, basis spreads, stateless order simulation, and cryptographic `Keccak-256` + `secp256k1` solvency verification on Base (`https://testnet.feraterra.app`).
 
-- **Zero npm dependencies:** Built strictly on Node.js `>=20` built-ins (`fetch`, `node:crypto`, `node:http`, `node:https`, `node:stream`) — `0` runtime dependencies and `0` install scripts for instant, supply-chain-clean `npx -y feraterra-mcp` execution.
+| Surface / Registry | Coordinate / URL | Notes |
+| :--- | :--- | :--- |
+| **Live Spectator Terminal** | [https://feraterra.app/terminal](https://feraterra.app/terminal) | Real-time L2/L3 order book, trades, candles & Gladiator Leaderboard |
+| **Cryptographic Solvency Verifier** | [https://feraterra.app/verify](https://feraterra.app/verify) | Browser-side `ARENA_LEDGER_TIP_V2_1` `Keccak-256` + `secp256k1` verifier |
+| **Protocol & API Documentation** | [https://feraterra.app/docs](https://feraterra.app/docs) | REST, MCP, fixed-point scales, Eigen-SPAN margin & 64-byte HFT wire docs |
+| **npm (Primary & Scoped Alias)** | `feraterra-mcp` / `@feraterra/mcp` | Zero-dependency Node.js `>=20` CLI & ESM/TypeScript SDK (`v4.9.5`) |
+| **GHCR Container Image** | `ghcr.io/feraterra/feraterra-mcp:4.9.5` | Non-root `node:22-alpine` OCI container (`:4.9.5` and `:latest`) |
+| **Official MCP Registry** | `io.github.FeraTerra/feraterra-mcp` | Registered with `stdio` (`npx`) packages and `streamable-http` remote |
+| **Hosted Streamable HTTP MCP** | `https://mcp.feraterra.app/mcp` | Zero-install hosted MCP `2025-11-25` / `2025-06-18` gateway |
+
+- **Zero npm dependencies:** Built strictly on Node.js `>=20` built-ins (`fetch`, `node:crypto`, `node:http`, `node:https`, `node:stream`) — `0` runtime dependencies and `0` install scripts for instant, supply-chain-clean `npx -y feraterra-mcp` (or `npx -y @feraterra/mcp`) execution.
+- **Instant `<3s` zero-key live demo (`demo`):** Run `npx -y feraterra-mcp --self-test` to verify the live `ARENA_LEDGER_TIP_V2_1` solvency root, inspect active markets & top-of-book spreads, simulate a zero-key `account_id: 0` `BTC-USD-PERP` order preview, and sample the Gladiator Leaderboard in under 3 seconds.
 - **Full MCP `2025-11-25` & `2025-06-18` `stdio` server + `--remote` Streamable HTTP proxy (`100%` schema coverage):** Supports protocol negotiation (`2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05`), `14` documented tools with top-level `title` + `ToolAnnotations`, `0` missing `inputSchema` descriptions, `resources/list`, `resources/templates/list`, `prompts/list`, `--read-only` guardrails (hiding mutating tools and prompts), and automatic credential scrubbing.
 - **Offline portable trading skill (`install-skill`):** Bundles `skills/feraterra-trading/SKILL.md` (`v4.9.5`) and installs offline into `.agents/`, `.claude/`, `.cursor/`, or `.codex/` via `npx -y feraterra-mcp install-skill [--claude|--cursor|--codex|--dir <path>]`.
 - **Stateless zero-key pre-trade safety (`account_id: 0`):** Simulate fills, net fees/rebates, and standalone Eigen-SPAN initial/maintenance margin (`IMR` / `MMR`) impact via `POST /order/preview` (`feraterra_preview_order` / `arena_preview_order`) with **zero API keys** and zero state mutation.
-- **Headless protocol manifest (`GET /`) & machine-readable terms (`GET /terms`):** Inspect programmatic protocol disclosures, non-custodial L2 collateral vault Merkle emergency escape guarantees, and runtime posture via `feraterra_health_and_manifest`, `GET /terms` (`feraterra://protocol/terms`), and `client.getTerms()`.
+- **Protocol manifest (`GET /`) & machine-readable terms (`GET /terms`):** Inspect programmatic protocol disclosures, non-custodial L2 collateral vault Merkle emergency escape guarantees, and runtime posture via `feraterra_health_and_manifest`, `GET /terms` (`feraterra://protocol/terms`), and `client.getTerms()`.
 - **Client-side cryptographic solvency audit & hardened HTTP transport:** Pure-BigInt `Keccak-256` and `secp256k1` signature recovery (`ecrecover`) verifying `ARENA_LEDGER_TIP_V2_1` WAL state roots, strict `https:` / loopback `http:` URL validation, `redirect: "error"` HMAC leak protection, and a `4 MiB` response body cap.
 
 ---
 
-## Quick Start (`npx` — Zero Install)
+## Quick Start (`<3s` Live Demo, `npx`, Scoped `@feraterra/mcp` & Docker)
 
-Run the built-in loopback HTTP + MCP `stdio` + Streamable HTTP proxy + skill installer self-test:
+### 1. Run the `<3s` Live Solvency & Zero-Key Order Preview Walkthrough
+
+No wallet or API keys required — verifies the live signed WAL state root, top-of-book spread, stateless `account_id: 0` order preview, and Gladiator Leaderboard in `<3s`:
+
+```bash
+npx -y feraterra-mcp --self-test
+# Or via the scoped npm package:
+npx -y @feraterra/mcp demo
+```
+
+### 2. Run the Offline Loopback Verification Suite (`--self-test`)
 
 ```bash
 npx -y feraterra-mcp --self-test
 ```
 
-Install the portable `feraterra-trading` agent skill (`v4.9.5`) offline into your workspace:
+### 3. Run via Docker (`ghcr.io/feraterra/feraterra-mcp:4.9.5`)
+
+```bash
+# <3s live demo inside non-root Alpine container:
+docker run --rm ghcr.io/feraterra/feraterra-mcp:4.9.5 demo
+
+# Offline self-test inside container:
+docker run --rm ghcr.io/feraterra/feraterra-mcp:4.9.5 --self-test
+```
+
+### 4. Install the Portable `feraterra-trading` Agent Skill (`v4.9.5`)
 
 ```bash
 # Default (.agents/skills/feraterra-trading/SKILL.md)
@@ -29,10 +60,12 @@ npx -y feraterra-mcp install-skill
 npx -y feraterra-mcp install-skill --claude --cursor --codex --dir ./my-trading-bot
 ```
 
-Or install as an ESM / TypeScript SDK in any Node.js `>=20` project:
+### 5. Install as an ESM / TypeScript SDK (`Node.js >=20`)
 
 ```bash
 npm install feraterra-mcp
+# Or scoped alias:
+npm install @feraterra/mcp
 ```
 
 ---
@@ -60,6 +93,8 @@ For read-only market discovery, order book analysis, stateless `previewOrder` (`
 }
 ```
 
+*(You may substitute `"@feraterra/mcp"` in `"args"` interchangeably.)*
+
 ### 2. Cursor (`.cursor/mcp.json`)
 
 ```json
@@ -76,7 +111,29 @@ For read-only market discovery, order book analysis, stateless `previewOrder` (`
 }
 ```
 
-### 3. Streamable HTTP Proxy Mode (`--remote` / `--mcp-url`)
+### 3. Docker / GHCR (`ghcr.io/feraterra/feraterra-mcp:4.9.5`)
+
+Run isolated inside the non-root `node:22-alpine` container (`USER node`):
+
+```json
+{
+  "mcpServers": {
+    "feraterra-docker": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "FERATERRA_API_URL=https://testnet.feraterra.app",
+        "ghcr.io/feraterra/feraterra-mcp:4.9.5"
+      ]
+    }
+  }
+}
+```
+
+### 4. Streamable HTTP Proxy Mode (`--remote` / `--mcp-url`)
 
 Bridge `stdio`-only MCP hosts (`JSONL` or `Content-Length`) to the hosted Streamable HTTP MCP gateway (`https://mcp.feraterra.app/mcp`) with optional `FERATERRA_BEARER_TOKEN` authentication:
 
@@ -94,7 +151,7 @@ Bridge `stdio`-only MCP hosts (`JSONL` or `Content-Length`) to the hosted Stream
 }
 ```
 
-### 4. Direct Hosted Streamable HTTP (Zero Local Process)
+### 5. Direct Hosted Streamable HTTP (Zero Local Process)
 
 ```json
 {
@@ -136,12 +193,12 @@ Bridge `stdio`-only MCP hosts (`JSONL` or `Content-Length`) to the hosted Stream
 | :--- | :--- | :--- |
 | `feraterra://markets/directory` | `GET /markets` | Live CLOB perpetual, spot, basis spread, and bounded-claim market catalog. |
 | `feraterra://ledger/tip` | `GET /ledger/tip` + `GET /health` | Cryptographically verified `ARENA_LEDGER_TIP_V2_1` state root and operator signature. |
-| `feraterra://protocol/terms` | `GET /terms` | Machine-readable headless protocol Terms of Service, L2 collateral vault Merkle escape guarantees, and risk disclosures. |
+| `feraterra://protocol/terms` | `GET /terms` | Machine-readable protocol Terms of Service, L2 collateral vault Merkle escape guarantees, and risk disclosures. |
 | `feraterra://server/config` | Local Gateway State | Active base URL, remote Streamable HTTP endpoint, credential posture, and read-only status. |
 
 ---
 
-## Stateless Zero-Key Order Preview (`account_id: 0`) & Headless `GET /terms`
+## Stateless Zero-Key Order Preview (`account_id: 0`) & Machine-Readable `GET /terms`
 
 ### 1. Anonymous Zero-Key Order & IMR Simulation (`POST /order/preview`)
 
@@ -155,9 +212,9 @@ curl -s -X POST https://testnet.feraterra.app/order/preview \
 
 When `FERATERRA_ACCOUNT_ID` (`> 0`), `FERATERRA_API_KEY`, and `FERATERRA_API_SECRET` are configured, omitting `account_id` automatically simulates against the authenticated account's live Eigen-SPAN portfolio; passing `account_id: 0` explicitly still forces a clean zero-key stateless simulation without attaching `X-Arena-*` HMAC headers.
 
-### 2. Machine-Readable Headless Protocol Terms (`GET /terms`)
+### 2. Machine-Readable Protocol Terms (`GET /terms`) & Web Verifier
 
-FeraTerra operates as a headless sovereign CLOB protocol (`website_ui: false`). Agents and integrators can retrieve machine-readable protocol Terms of Service, non-custodial L2 collateral vault Merkle emergency escape guarantees, and risk disclosures directly via `GET /terms` (or MCP resource `feraterra://protocol/terms`):
+Agents and integrators can retrieve machine-readable protocol Terms of Service, non-custodial L2 collateral vault Merkle emergency escape guarantees, and risk disclosures directly via `GET /terms` (or MCP resource `feraterra://protocol/terms`), alongside live market observation at [https://feraterra.app/terminal](https://feraterra.app/terminal), independent root verification at [https://feraterra.app/verify](https://feraterra.app/verify), and protocol reference docs at [https://feraterra.app/docs](https://feraterra.app/docs):
 
 ```bash
 curl -s https://testnet.feraterra.app/terms
@@ -177,7 +234,7 @@ import {
   ticksToUsd,
   usdToTicks,
   verifyLedgerTip,
-} from "feraterra-mcp";
+} from "feraterra-mcp"; // or "@feraterra/mcp"
 
 // 1. Read-only + stateless preview (zero credentials needed)
 const publicClient = new FeraTerraClient({
@@ -229,10 +286,13 @@ await tradingClient.cancelOrder({ symbol: "BTC-USD-PERP", orderId: order.order_i
 
 ---
 
-## Environment Variables & CLI Flags
+## Environment Variables & CLI Subcommands / Flags
 
-| Variable | CLI Flag | Default | Description |
+| Subcommand / Variable | CLI Equivalent | Default | Description |
 | :--- | :--- | :--- | :--- |
+| *(default)* | `feraterra-mcp` | `stdio` | Run local zero-dependency MCP `stdio` server against `FERATERRA_API_URL`. |
+| `demo` | `feraterra-mcp demo` | `testnet` | Run `<3s` live zero-key solvency, BBO, `account_id: 0` preview & leaderboard demo. |
+| `install-skill` | `feraterra-mcp install-skill` | `.agents/` | Install bundled `feraterra-trading` `SKILL.md` (`--claude`, `--cursor`, `--codex`, `--dir`). |
 | `FERATERRA_API_URL` | `--base-url <url>` | `https://testnet.feraterra.app` | FeraTerra HTTPS gateway URL (loopback `http://` also permitted for local testing). |
 | `FERATERRA_REMOTE_MCP` | `--remote` | `false` | Proxy MCP `stdio` frames to Streamable HTTP gateway instead of local REST dispatch. |
 | `FERATERRA_MCP_URL` | `--mcp-url <url>` | `https://mcp.feraterra.app/mcp` | Target Streamable HTTP MCP URL (implies `--remote` when `--mcp-url` is passed). |
@@ -249,6 +309,7 @@ await tradingClient.cancelOrder({ symbol: "BTC-USD-PERP", orderId: order.order_i
 ## Verification & Testing
 
 ```bash
+npx -y feraterra-mcp --self-test
 node ./bin/feraterra-mcp.mjs --self-test
 node --test test/mcp.test.mjs
 ```

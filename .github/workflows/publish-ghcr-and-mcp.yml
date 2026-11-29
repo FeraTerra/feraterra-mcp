@@ -1,0 +1,85 @@
+name: Publish GHCR & Official MCP Registry
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  ghcr:
+    name: Build and Push GHCR Container Image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Setup Node.js 22 for pre-build self-test
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+
+      - name: Run binary self-test
+        run: node ./bin/feraterra-mcp.mjs --self-test
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+
+      - name: Log in to GitHub Container Registry (ghcr.io)
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ghcr.io/feraterra/feraterra-mcp:4.9.5 and latest
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ghcr.io/feraterra/feraterra-mcp:4.9.5
+            ghcr.io/feraterra/feraterra-mcp:latest
+
+  mcp-registry:
+    name: Publish to Official MCP Registry via GitHub OIDC
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Download mcp-publisher and validate server.json
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" -o /tmp/mcp-publisher_linux_amd64.tar.gz
+          tar -xzf /tmp/mcp-publisher_linux_amd64.tar.gz mcp-publisher
+          chmod +x ./mcp-publisher
+          ./mcp-publisher validate
+
+      - name: Wait for npm package propagation if release is concurrent
+        run: |
+          for i in $(seq 1 24); do
+            S1=$(curl -s -o /dev/null -w "%{http_code}" "https://registry.npmjs.org/feraterra-mcp/4.9.5")
+            S2=$(curl -s -o /dev/null -w "%{http_code}" "https://registry.npmjs.org/%40feraterra%2Fmcp/4.9.5")
+            if [ "${S1}" = "200" ] && [ "${S2}" = "200" ]; then
+              echo "Verified feraterra-mcp@4.9.5 and @feraterra/mcp@4.9.5 on npm."
+              break
+            fi
+            echo "Waiting for npm propagation (${i}/24): feraterra-mcp=${S1}, @feraterra/mcp=${S2}"
+            sleep 5
+          done
+
+      - name: Log in via GitHub OIDC and publish to Official MCP Registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
