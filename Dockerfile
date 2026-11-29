@@ -4,7 +4,7 @@ LABEL org.opencontainers.image.title="FeraTerra Sovereign CLOB & Quant Execution
       org.opencontainers.image.description="Zero-dependency MCP stdio server, Streamable HTTP proxy, trading skill installer, and ESM SDK for FeraTerra." \
       org.opencontainers.image.url="https://feraterra.app" \
       org.opencontainers.image.source="https://github.com/FeraTerra/feraterra-mcp" \
-      org.opencontainers.image.version="4.9.5" \
+      org.opencontainers.image.version="4.9.6" \
       org.opencontainers.image.licenses="MIT" \
       io.modelcontextprotocol.server.name="io.github.FeraTerra/feraterra-mcp"
 

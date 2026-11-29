@@ -1,5 +1,5 @@
-export declare const PACKAGE_VERSION = "4.9.5";
-export declare const SDK_VERSION = "4.9.5";
+export declare const PACKAGE_VERSION = "4.9.6";
+export declare const SDK_VERSION = "4.9.6";
 export declare const DEFAULT_FERATERRA_API_URL = "https://testnet.feraterra.app";
 export declare const MAINNET_FERATERRA_API_URL = "https://api.feraterra.app";
 export declare const REMOTE_FERATERRA_MCP_URL = "https://mcp.feraterra.app/mcp";

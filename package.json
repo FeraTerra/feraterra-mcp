@@ -1,6 +1,6 @@
 {
   "name": "feraterra-mcp",
-  "version": "4.9.5",
+  "version": "4.9.6",
   "mcpName": "io.github.FeraTerra/feraterra-mcp",
   "description": "Zero-dependency Node.js >=20 Model Context Protocol (MCP) stdio server, Streamable HTTP proxy, portable trading skill installer, and ESM/TypeScript SDK for FeraTerra — sovereign CLOB perpetuals, spot, basis spreads, stateless order preview, and cryptographic Keccak-256 + secp256k1 solvency verification on Base.",
   "license": "MIT",

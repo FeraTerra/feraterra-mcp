@@ -62,12 +62,12 @@ const VALID_TIP_DIGEST = "0xec757ea855551c62ed323c60ff67aa688ca79b4aaa98145bebb0
 const VALID_TIP_SIGNATURE =
   "0x02ee8a47063e396fcbcdbe42cb706a07fa5ca7264ca92545040de0e95f050d4a5f6775f16ea824807ba79982d63ccb901830a8b467359797d6c6690116d294ee1c";
 
-describe("feraterra-mcp v4.9.5 package guardrails, terminology scrub & workflows", () => {
-  it("enforces v4.9.5 unification, zero dependencies, LF shebang, clean SKILL.md, and workflow pins", () => {
+describe("feraterra-mcp v4.9.6 package guardrails, terminology scrub & workflows", () => {
+  it("enforces v4.9.6 unification, zero dependencies, LF shebang, clean SKILL.md, and workflow pins", () => {
     assert.equal(defaultClientExport, FeraTerraClient);
-    assert.equal(PACKAGE_VERSION, "4.9.5");
-    assert.equal(SDK_VERSION, "4.9.5");
-    assert.equal(SERVER_VERSION, "4.9.5");
+    assert.equal(PACKAGE_VERSION, "4.9.6");
+    assert.equal(SDK_VERSION, "4.9.6");
+    assert.equal(SERVER_VERSION, "4.9.6");
     assert.equal(DEFAULT_FERATERRA_API_URL, "https://testnet.feraterra.app");
     assert.equal(MAINNET_FERATERRA_API_URL, "https://api.feraterra.app");
     assert.equal(REMOTE_FERATERRA_MCP_URL, "https://mcp.feraterra.app/mcp");
@@ -78,7 +78,7 @@ describe("feraterra-mcp v4.9.5 package guardrails, terminology scrub & workflows
 
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
     assert.equal(pkg.name, "feraterra-mcp");
-    assert.equal(pkg.version, "4.9.5");
+    assert.equal(pkg.version, "4.9.6");
     assert.equal(pkg.mcpName, "io.github.FeraTerra/feraterra-mcp");
     assert.equal(pkg.type, "module");
     assert.deepEqual(pkg.bin, { "feraterra-mcp": "bin/feraterra-mcp.mjs" });
@@ -129,7 +129,7 @@ describe("feraterra-mcp v4.9.5 package guardrails, terminology scrub & workflows
     assert.ok(binText.includes("clearinghouse_address"), "wire key clearinghouse_address must remain intact");
 
     assert.equal(skillText.includes("\r"), false, "SKILL.md must use LF line endings");
-    assert.ok(skillText.includes("v4.9.5"), "SKILL.md must reference v4.9.5");
+    assert.ok(skillText.includes("v4.9.6"), "SKILL.md must reference v4.9.6");
     assert.equal(skillText.toLowerCase().includes(["smart", "contract"].join(" ")), false);
 
     // Verify CI, publish-npm, and Dependabot workflows
@@ -152,7 +152,7 @@ describe("feraterra-mcp v4.9.5 package guardrails, terminology scrub & workflows
     const serverJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "server.json"), "utf8"));
     assert.equal(serverJson.$schema, "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json");
     assert.equal(serverJson.name, "io.github.FeraTerra/feraterra-mcp");
-    assert.equal(serverJson.version, "4.9.5");
+    assert.equal(serverJson.version, "4.9.6");
     assert.ok(serverJson.description.length >= 1 && serverJson.description.length <= 100);
     assert.equal(serverJson.packages.length, 2);
     assert.deepEqual(
@@ -179,7 +179,7 @@ describe("feraterra-mcp v4.9.5 package guardrails, terminology scrub & workflows
       path.join(REPO_ROOT, ".github", "workflows", "publish-ghcr-and-mcp.yml"),
       "utf8"
     );
-    assert.ok(ghcrMcpYml.includes("ghcr.io/feraterra/feraterra-mcp:4.9.5"));
+    assert.ok(ghcrMcpYml.includes("ghcr.io/feraterra/feraterra-mcp:4.9.6"));
     assert.ok(ghcrMcpYml.includes("./mcp-publisher login github-oidc"));
     assert.ok(ghcrMcpYml.includes("./mcp-publisher publish"));
 
@@ -608,7 +608,7 @@ describe("FeraTerraClient & FeraTerraMcpServer over real loopback HTTP + stdio +
 
   it("handles MCP JSON-RPC 2.0, 14 HOL tools, resources/templates/list, read-only prompt hiding, and stdio edge cases", async () => {
     assert.equal(SERVER_NAME, "feraterra-mcp");
-    assert.equal(SERVER_VERSION, "4.9.5");
+    assert.equal(SERVER_VERSION, "4.9.6");
     assert.equal(DEFAULT_MCP_PROTOCOL_VERSION, "2025-11-25");
     assert.ok(SUPPORTED_MCP_PROTOCOL_VERSIONS.includes("2025-11-25"));
     assert.ok(SUPPORTED_MCP_PROTOCOL_VERSIONS.includes("2025-06-18"));
@@ -836,7 +836,7 @@ describe("FeraTerraClient & FeraTerraMcpServer over real loopback HTTP + stdio +
       assert.equal(code, 0);
       const lines = stdout.split("\n").filter((l) => l.length > 0).map((l) => JSON.parse(l));
       assert.equal(lines.length, 2);
-      assert.equal(lines[0].result.serverInfo.version, "4.9.5");
+      assert.equal(lines[0].result.serverInfo.version, "4.9.6");
       assert.equal(lines[1].result.structuredContent.count, 2);
       assert.equal(seenSessionHeaders[0], "");
       assert.equal(seenSessionHeaders[1], "mcp-sess-v495");

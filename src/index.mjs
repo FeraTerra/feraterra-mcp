@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 
-export const PACKAGE_VERSION = "4.9.5";
-export const SDK_VERSION = "4.9.5";
+export const PACKAGE_VERSION = "4.9.6";
+export const SDK_VERSION = "4.9.6";
 export const DEFAULT_FERATERRA_API_URL = "https://testnet.feraterra.app";
 export const MAINNET_FERATERRA_API_URL = "https://api.feraterra.app";
 export const REMOTE_FERATERRA_MCP_URL = "https://mcp.feraterra.app/mcp";

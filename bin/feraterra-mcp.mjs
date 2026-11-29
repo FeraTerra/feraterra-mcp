@@ -37,7 +37,7 @@ const __dirname = path.dirname(__filename);
 const PACKAGE_ROOT = path.resolve(__dirname, "..");
 
 export const SERVER_NAME = "feraterra-mcp";
-export const SERVER_VERSION = "4.9.5";
+export const SERVER_VERSION = "4.9.6";
 export const BUNDLED_SKILL_PATH = path.join(PACKAGE_ROOT, "skills", "feraterra-trading", "SKILL.md");
 export const DEFAULT_MCP_PROTOCOL_VERSION = "2025-11-25";
 export const SUPPORTED_MCP_PROTOCOL_VERSIONS = Object.freeze([
@@ -1192,7 +1192,7 @@ export class FeraTerraMcpServer {
                 error: errCodeLc || "missing_auth_headers",
                 local_mcp_command: "npx -y feraterra-mcp",
                 hint:
-                  "This backend requires an authenticated account for POST /order/preview; configure FERATERRA_ACCOUNT_ID, FERATERRA_API_KEY, and FERATERRA_API_SECRET or target a v4.9.5+ gateway supporting stateless account_id=0 previews.",
+                  "This backend requires an authenticated account for POST /order/preview; configure FERATERRA_ACCOUNT_ID, FERATERRA_API_KEY, and FERATERRA_API_SECRET or target a v4.9.6+ gateway supporting stateless account_id=0 previews.",
               });
             }
             throw prevErr;
@@ -2547,8 +2547,8 @@ export async function runSelfTest() {
   assert.equal(binBytes.includes(0x0d), false, "bin/feraterra-mcp.mjs must use strict LF line endings");
 
   // 1.5. Verify 100/100 HOL scanner schema standard (0 missing property descriptions)
-  assert.equal(SERVER_VERSION, "4.9.5");
-  assert.equal(PACKAGE_VERSION, "4.9.5");
+  assert.equal(SERVER_VERSION, "4.9.6");
+  assert.equal(PACKAGE_VERSION, "4.9.6");
   assert.equal(ALL_TOOLS.length, 14);
   let totalProps = 0;
   let missingPropDescriptions = 0;
@@ -2577,7 +2577,7 @@ export async function runSelfTest() {
 
   // 1.6. Verify bundled SKILL.md terminology hygiene and install-skill targets
   const skillRaw = fs.readFileSync(BUNDLED_SKILL_PATH, "utf8");
-  assert.ok(skillRaw.includes("v4.9.5"));
+  assert.ok(skillRaw.includes("v4.9.6"));
   assert.equal(skillRaw.toLowerCase().includes(["smart", "contract"].join(" ")), false);
   const tmpSkillDir = fs.mkdtempSync(path.join(os.tmpdir(), "feraterra-mcp-skill-"));
   try {
