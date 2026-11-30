@@ -77,7 +77,8 @@ jobs:
             PUB_VER="${BASE_VER}-oidc.${RUN_NUM}"
             EXTRA_TAG_ARGS="--tag oidc-verify"
           fi
+          rm -f "${NPM_CONFIG_USERCONFIG:-}" "$HOME/.npmrc"
           node -e 'const fs=require("node:fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.version=process.argv[1]; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' "${PUB_VER}"
-          npm publish --access public --provenance --loglevel verbose ${EXTRA_TAG_ARGS}
+          npm publish --access public --provenance --loglevel verbose ${EXTRA_TAG_ARGS} || npm stage publish --access public --provenance --loglevel verbose ${EXTRA_TAG_ARGS}
           node -e 'const fs=require("node:fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.name="@feraterra/mcp"; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");'
-          npm publish --access public --provenance --loglevel verbose ${EXTRA_TAG_ARGS}
+          npm publish --access public --provenance --loglevel verbose ${EXTRA_TAG_ARGS} || npm stage publish --access public --provenance --loglevel verbose ${EXTRA_TAG_ARGS}
