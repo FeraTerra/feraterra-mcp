@@ -1,13 +1,13 @@
 {
   "name": "feraterra-mcp",
-  "version": "4.9.6",
+  "version": "5.0.0",
   "mcpName": "io.github.FeraTerra/feraterra-mcp",
-  "description": "Zero-dependency Node.js >=20 Model Context Protocol (MCP) stdio server, Streamable HTTP proxy, portable trading skill installer, and ESM/TypeScript SDK for FeraTerra — sovereign CLOB perpetuals, spot, basis spreads, stateless order preview, and cryptographic Keccak-256 + secp256k1 solvency verification on Base.",
+  "description": "Zero-dependency Node.js >=20 Model Context Protocol (MCP) stdio and Streamable HTTP server, agent skill installer, and ESM/TypeScript SDK for Fera Terra C++23 L3 FIFO Polymarket and Hyperliquid order-book backtesting, 0x wallet execution auditing, and whale copy-trade simulation.",
   "license": "MIT",
   "type": "module",
   "author": {
     "name": "FeraTerra",
-    "email": "packages@feraterra.app",
+    "email": "engineering@feraterra.app",
     "url": "https://feraterra.app"
   },
   "main": "./src/index.mjs",
@@ -54,16 +54,16 @@
     "mcp-server",
     "model-context-protocol",
     "feraterra",
+    "polymarket",
+    "hyperliquid",
+    "backtesting",
     "clob",
-    "perpetuals",
-    "defi",
-    "base",
-    "crypto",
-    "trading",
-    "quant",
     "orderbook",
-    "ai-agents",
-    "agent-skills",
-    "typescript"
+    "market-making",
+    "copy-trading",
+    "quant",
+    "trading-bot",
+    "cursor",
+    "claude-code"
   ]
 }

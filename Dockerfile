@@ -1,10 +1,10 @@
 FROM node:22-alpine
 
-LABEL org.opencontainers.image.title="FeraTerra Sovereign CLOB & Quant Execution MCP" \
-      org.opencontainers.image.description="Zero-dependency MCP stdio server, Streamable HTTP proxy, trading skill installer, and ESM SDK for FeraTerra." \
+LABEL org.opencontainers.image.title="Fera Terra C++23 Polymarket & Hyperliquid Simulator MCP" \
+      org.opencontainers.image.description="Zero-dependency MCP stdio server, Streamable HTTP bridge, trading skill installer, and ESM SDK for Fera Terra." \
       org.opencontainers.image.url="https://feraterra.app" \
       org.opencontainers.image.source="https://github.com/FeraTerra/feraterra-mcp" \
-      org.opencontainers.image.version="4.9.6" \
+      org.opencontainers.image.version="5.0.0" \
       org.opencontainers.image.licenses="MIT" \
       io.modelcontextprotocol.server.name="io.github.FeraTerra/feraterra-mcp"
 

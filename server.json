@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.FeraTerra/feraterra-mcp",
-  "title": "FeraTerra Sovereign CLOB & Quant Execution MCP",
-  "description": "Sovereign CLOB perpetuals, spot, basis spreads, zero-key order preview, and solvency audit MCP.",
-  "version": "4.9.6",
+  "title": "Fera Terra C++23 Polymarket & Hyperliquid Simulator MCP",
+  "description": "C++23 L3 FIFO order-book backtester, L2 scanner, 0x wallet execution audit, and whale copy-sim MCP.",
+  "version": "5.0.0",
   "websiteUrl": "https://feraterra.app",
   "repository": {
     "url": "https://github.com/FeraTerra/feraterra-mcp",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "feraterra-mcp",
-      "version": "4.9.6",
+      "version": "5.0.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "@feraterra/mcp",
-      "version": "4.9.6",
+      "version": "5.0.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
